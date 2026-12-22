@@ -204,7 +204,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onClick={() => navigate('dashboard')}
               className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer"
             >
-              <img src="/icon.svg" alt="" className="w-7 h-7 rounded-md shrink-0" />
+              <img src="./icon.svg" alt="" className="w-7 h-7 rounded-md shrink-0" />
               <span className="font-display font-bold text-[15px] tracking-tight truncate text-slate-900 dark:text-slate-100">
                 {settings.workspaceName}
               </span>
@@ -399,7 +399,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="relative w-[280px] max-w-[85vw] bg-white dark:bg-[#0F172A] h-full flex flex-col border-r border-slate-200 dark:border-slate-800">
             <div className="h-16 px-4 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
               <div className="flex items-center gap-2 min-w-0">
-                <img src="/icon.svg" alt="" className="w-7 h-7 rounded-md shrink-0" />
+                <img src="./icon.svg" alt="" className="w-7 h-7 rounded-md shrink-0" />
                 <span className="font-display font-bold text-sm truncate">{settings.workspaceName}</span>
               </div>
               <button onClick={() => setMobileMenuOpen(false)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">

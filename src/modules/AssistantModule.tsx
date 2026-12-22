@@ -126,7 +126,7 @@ export const AssistantModule: React.FC = () => {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <img
-            src="/src/assets/images/assistant_emblem_1797894474266.jpg"
+            src="./src/assets/images/assistant_emblem_1797894474266.jpg"
             alt={settings.assistantName}
             referrerPolicy="no-referrer"
             className="w-12 h-12 rounded-full object-cover border border-slate-200 dark:border-slate-700 shrink-0"

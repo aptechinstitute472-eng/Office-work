@@ -430,7 +430,7 @@ export const DashboardView: React.FC = () => {
       {/* Executive Hero Banner */}
       <section className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-white">
         <img
-          src="/src/assets/images/workspace_backdrop_1797894471897.jpg"
+          src="./src/assets/images/workspace_backdrop_1797894471897.jpg"
           alt=""
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover opacity-35"

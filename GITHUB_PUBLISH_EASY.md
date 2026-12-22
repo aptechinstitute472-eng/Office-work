@@ -1,35 +1,29 @@
-# Areeshaa'S WorKspacE — Free Public Publish Guide (Easy 1-Minute Setup)
+# Areeshaa'S WorKspacE — 100% Free Publish Guide (NO Credit Card / NO Billing)
 
-## Option 1: GitHub Pages (100% Free Static Hosting + PWA + Local & Firebase Sync)
+## Option A: Render.com Free (Full App + Live AI + 9-AI Verifier — NO Card Needed!)
 
-This repository already includes a ready-made one-click workflow:
-`.github/workflows/deploy-github-pages.yml`
+1. **Push latest updates to GitHub** (click the **GitHub** button in AI Studio).
+2. Open **https://render.com** and sign in with your **GitHub** account (Free, no credit card needed).
+3. Click **New + → Web Service** (or **New + → Blueprint** to auto-read `render.yaml`) and select your GitHub repository.
+4. Use these settings (if not auto-filled by `render.yaml`):
+   - **Plan:** Free
+   - **Build Command:** `npm install --include=dev && npm run build && npx esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=server.mjs`
+   - **Start Command:** `node server.mjs`
+5. Under **Environment Variables**, add:
+   - `NODE_ENV` = `production`
+   - `GEMINI_API_KEY` = *(get a free key with no card from https://aistudio.google.com/apikey)*
+   - Optional free/external keys for extra distinct models in 9-AI Verifier: `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`.
+6. Click **Create Web Service** — in ~2 minutes your full app with live **9-AI Verifier** is publicly live at `https://areeshaa-workspace.onrender.com`!
 
-### Steps (Sirf 3 Asaan Steps):
-1. **Push to GitHub**: Use the **GitHub** button in AI Studio chat (or upload this folder to a new public GitHub repository with branch `main`).
-2. **Turn On GitHub Pages**:
-   - Open your GitHub repository -> **Settings** -> **Pages**.
-   - Under **Build and deployment -> Source**, select **GitHub Actions**.
-3. **Live URL Ready**:
-   - Go to the **Actions** tab -> click **Publish Areeshaa'S WorKspacE to GitHub Pages (Free)** -> wait ~60 seconds.
-   - Your app will be live for free at `https://<your-username>.github.io/<repo-name>/`!
-
-> **Note about Firebase Sign-In on GitHub Pages:** Add `<your-username>.github.io` under Firebase Console -> Authentication -> Settings -> Authorized Domains so Google Sign-In & cloud sync work on your public link.
+> **Firebase Google Sign-In:** Add your live domain (e.g. `areeshaa-workspace.onrender.com` or `<username>.github.io`) in Firebase Console → Authentication → Settings → Authorized Domains.
 
 ---
 
-## Option 2: Free Full-Stack Hosting (Frontend + Live Server-Side AI & 9-AI Verifier)
+## Option B: GitHub Pages (100% Free Static Frontend — NO Card Needed!)
 
-GitHub Pages serves static browser files only (IndexedDB + Firebase Firestore work fully there). To also run the Express `/api/ai/*` routes and **9-AI Verification Center** publicly:
-- Use **Publish** in AI Studio directly, OR connect the same GitHub repo to **Render / Railway / Fly.io** with:
-  - Build command: `npm install && npm run build`
-  - Start command: `npm run start`
-  - Environment variables (Secrets):
-    - `GEMINI_API_KEY` (required — powers all AI modules & 9-AI Verifier)
-    - `OPENAI_API_KEY` (optional — enables live ChatGPT `gpt-4o-mini` in Reviewers #2 & #9)
-    - `ANTHROPIC_API_KEY` (optional — enables live Claude in Reviewer #4)
-    - `GROQ_API_KEY` (optional — enables live Llama 3.3 in Reviewer #3)
-    - `DEEPSEEK_API_KEY` (optional — enables live DeepSeek in Reviewer #5)
-    - `OPENROUTER_API_KEY` (optional — enables live OpenRouter in Reviewer #6)
+1. Open your GitHub repository → **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. Go to **Actions** tab → wait ~60 seconds for **Publish Areeshaa'S WorKspacE to GitHub Pages (Free)** to finish.
+4. Your frontend + PWA + offline IndexedDB + Firebase sync go live at `https://<your-username>.github.io/<repo-name>/`!
 
-Never paste API keys into frontend files or commit `.env` to GitHub. Keep keys strictly in your host's Secrets / Environment Variables panel.
+*(Note: GitHub Pages only hosts static files; use Option A on Render.com to also run the live `/api/ai/*` and 9-AI Verifier backend for free without billing.)*
