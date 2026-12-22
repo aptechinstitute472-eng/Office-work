@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'aptechinstitute472@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerResource() {
+      return isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    function isValidWorkspaceRecord(data) {
+      return data.ownerId is string &&
+        data.ownerId.size() >= 1 &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.id is string &&
+        data.id.size() >= 1 &&
+        data.id.size() <= 128 &&
+        (!('title' in data) || (data.title is string && data.title.size() <= 300)) &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 200)) &&
+        (!('status' in data) || (data.status is string && data.status.size() <= 64)) &&
+        (!('category' in data) || (data.category is string && data.category.size() <= 100)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        data.keys().size() <= 40;
+    }
+
+    function isValidUserSettings(data) {
+      return data.ownerId is string &&
+        data.ownerId == request.auth.uid &&
+        data.workspaceName is string && data.workspaceName.size() <= 80 &&
+        data.displayName is string && data.displayName.size() <= 80 &&
+        data.theme is string && (data.theme == 'light' || data.theme == 'dark') &&
+        (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 60)) &&
+        (!('organizationName' in data) || (data.organizationName is string && data.organizationName.size() <= 100)) &&
+        (!('assistantName' in data) || (data.assistantName is string && data.assistantName.size() <= 60)) &&
+        (!('studioName' in data) || (data.studioName is string && data.studioName.size() <= 60)) &&
+        (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 32)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        data.keys().size() <= 30;
+    }
+
+    function isValidComplaint(data) {
+      return isValidWorkspaceRecord(data) &&
+        data.complaintNumber is string && data.complaintNumber.size() <= 40 &&
+        data.customerName is string && data.customerName.size() <= 120 &&
+        data.bankName is string && data.bankName.size() <= 120 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 8000)) &&
+        (!('priority' in data) || (data.priority in ['Low', 'Medium', 'High', 'Critical'])) &&
+        data.status in ['New', 'Under Review', 'In Progress', 'Pending', 'Escalated', 'Resolved', 'Closed', 'Rejected'];
+    }
+
+    function isValidTask(data) {
+      return isValidWorkspaceRecord(data) &&
+        data.title is string && data.title.size() <= 240 &&
+        (!('priority' in data) || (data.priority in ['Low', 'Medium', 'High', 'Urgent'])) &&
+        data.status in ['Todo', 'In Progress', 'Completed'];
+    }
+
+    function isValidFeedback(data) {
+      return data.ownerId is string &&
+        data.ownerId == request.auth.uid &&
+        data.type is string && data.type in ['Feedback', 'Bug Report', 'Feature Request', 'Collaboration'] &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 200 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 3000 &&
+        data.createdAt is string && data.createdAt.size() <= 64 &&
+        data.keys().size() <= 12;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && isValidUserSettings(incoming());
+      allow update: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin()) &&
+        isValidUserSettings(incoming()) &&
+        incoming().ownerId == existing().ownerId;
+      allow delete: if isSignedIn() && isValidId(userId) && (userId == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+    }
+
+    match /complaints/{complaintId} {
+      allow get: if isSignedIn() && isValidId(complaintId) && (isOwnerResource() || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(complaintId) && isValidComplaint(incoming());
+      allow update: if isSignedIn() && isValidId(complaintId) && isValidComplaint(incoming()) &&
+        (isOwnerResource() || isAdmin()) && incoming().ownerId == existing().ownerId;
+      allow delete: if isSignedIn() && isValidId(complaintId) && (isOwnerResource() || isAdmin());
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isSignedIn() && isValidId(taskId) && (isOwnerResource() || isAdmin());
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(taskId) && isValidTask(incoming());
+      allow update: if isSignedIn() && isValidId(taskId) && isValidTask(incoming()) &&
+        (isOwnerResource() || isAdmin()) && incoming().ownerId == existing().ownerId;
+      allow delete: if isSignedIn() && isValidId(taskId) && (isOwnerResource() || isAdmin());
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && isValidId(feedbackId) && (isOwnerResource() || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(feedbackId) && isValidFeedback(incoming());
+      allow delete: if isSignedIn() && isValidId(feedbackId) && (isOwnerResource() || isAdmin());
+    }
+
+    match /{col}/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) &&
+        col in ['students', 'teachers', 'employees', 'transactions', 'documents', 'aiConversations', 'aiAgents', 'workflows', 'notifications', 'auditLogs', 'labIdeas', 'clerkRecords', 'shopProducts', 'shopSales', 'properties', 'revenueRecords', 'auditFindings', 'verifications'] &&
+        (isOwnerResource() || isAdmin());
+      allow list: if isSignedIn() &&
+        col in ['students', 'teachers', 'employees', 'transactions', 'documents', 'aiConversations', 'aiAgents', 'workflows', 'notifications', 'auditLogs', 'labIdeas', 'clerkRecords', 'shopProducts', 'shopSales', 'properties', 'revenueRecords', 'auditFindings', 'verifications'] &&
+        resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(docId) &&
+        col in ['students', 'teachers', 'employees', 'transactions', 'documents', 'aiConversations', 'aiAgents', 'workflows', 'notifications', 'auditLogs', 'labIdeas', 'clerkRecords', 'shopProducts', 'shopSales', 'properties', 'revenueRecords', 'auditFindings', 'verifications'] &&
+        isValidWorkspaceRecord(incoming());
+      allow update: if isSignedIn() && isValidId(docId) &&
+        col in ['students', 'teachers', 'employees', 'transactions', 'documents', 'aiConversations', 'aiAgents', 'workflows', 'notifications', 'auditLogs', 'labIdeas', 'clerkRecords', 'shopProducts', 'shopSales', 'properties', 'revenueRecords', 'auditFindings', 'verifications'] &&
+        isValidWorkspaceRecord(incoming()) &&
+        (isOwnerResource() || isAdmin()) &&
+        incoming().ownerId == existing().ownerId;
+      allow delete: if isSignedIn() && isValidId(docId) &&
+        col in ['students', 'teachers', 'employees', 'transactions', 'documents', 'aiConversations', 'aiAgents', 'workflows', 'notifications', 'auditLogs', 'labIdeas', 'clerkRecords', 'shopProducts', 'shopSales', 'properties', 'revenueRecords', 'auditFindings', 'verifications'] &&
+        (isOwnerResource() || isAdmin());
+    }
+  }
+}

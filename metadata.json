@@ -1,0 +1,6 @@
+{
+  "name": "Areeshaa'S WorKspacE",
+  "description": "Universal AI-powered office operating system featuring digital banking complaint management, education and corporate modules, finance ledger, document toolkit, aryan.ai Studio, and aryan Assistant.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

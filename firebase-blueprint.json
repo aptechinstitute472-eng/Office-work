@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "WorkspaceRecord": {
+      "title": "WorkspaceRecord",
+      "description": "Generic owner-scoped operational record persisted across workspace modules.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 100 },
+        "status": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Owner branding, theme, privacy, and active department configuration.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workspaceName": { "type": "string", "maxLength": 80 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "nickname": { "type": "string", "maxLength": 60 },
+        "organizationName": { "type": "string", "maxLength": 100 },
+        "assistantName": { "type": "string", "maxLength": 60 },
+        "studioName": { "type": "string", "maxLength": 60 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "accentColor": { "type": "string", "maxLength": 32 },
+        "hideRealName": { "type": "boolean" },
+        "hideProfileImage": { "type": "boolean" },
+        "privateWorkspace": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "workspaceName", "displayName", "theme", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Digital banking complaint record with customer details, status, notes, and history.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "complaintNumber": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "bankName": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Under Review", "In Progress", "Pending", "Escalated", "Resolved", "Closed", "Rejected"]
+        },
+        "department": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "complaintNumber", "customerName", "bankName", "status", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Office task or reminder item linked across dashboard and departments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 240 },
+        "department": { "type": "string", "maxLength": 80 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["Todo", "In Progress", "Completed"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "status", "createdAt", "updatedAt"]
+    },
+    "FeedbackItem": {
+      "title": "FeedbackItem",
+      "description": "Bug report or feature request submitted from About & Developer section.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["Feedback", "Bug Report", "Feature Request", "Collaboration"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "subject", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private user workspace identity, theme, and department settings."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Owner-scoped digital banking complaint records."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Owner-scoped office tasks and reminders."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped education student, fee, and attendance records."
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped teacher and faculty directory records."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped corporate employee, payroll, and HR records."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped office income, expense, and invoice records."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped document metadata records (binary blobs stored in IndexedDB)."
+    },
+    "/aiConversations/{convId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped aryan.ai Studio and aryan Assistant chat histories."
+    },
+    "/aiAgents/{agentId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped custom AI agents."
+    },
+    "/workflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped visual automation workflows."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped in-app notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped workspace activity and audit log entries."
+    },
+    "/labIdeas/{ideaId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped aryan Innovation Lab prototypes and ideas."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackItem" },
+      "description": "Owner-scoped feedback and bug report entries."
+    },
+    "/clerkRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped university clerk diary, dispatch, clearance, and official letter records."
+    },
+    "/shopProducts/{productId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped retail shop product and inventory items."
+    },
+    "/shopSales/{saleId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped retail POS sales receipts and profit records."
+    },
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped real estate property listings, bookings, and commission records."
+    },
+    "/revenueRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped revenue, tax, mutation/intiqal, registry, and challan records."
+    },
+    "/auditFindings/{findingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped internal audit findings, severity, impact, and recommendations."
+    },
+    "/verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/WorkspaceRecord" },
+      "description": "Owner-scoped 9-AI verification reports, reviewer scores, issues, and corrected drafts."
+    }
+  }
+}

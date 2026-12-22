@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Areeshaa'S WorKspacE",
+  "short_name": "AreeshaaOS",
+  "description": "Universal AI-powered office operating system powered by aryan.ai and aryan Assistant.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0F172A",
+  "background_color": "#0B1120",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
